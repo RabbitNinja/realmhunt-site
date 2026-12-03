@@ -3,538 +3,675 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RealmHunt — An Augmented-Reality Treasure Hunt</title>
-<meta name="description" content="RealmHunt turns your neighborhood into a treasure hunt. Find real treasures with AR, collect and evolve pets, and play safely together with Family Mode.">
+<title>RealmHunt: Every Walk Is a Treasure Hunt</title>
+<meta name="description" content="Walk your neighborhood, find treasure chests hidden at real spots, and open them in AR to grow your pet and your adventurer. Free to play, no ads, made for kids and their parents.">
+<meta name="theme-color" content="#EAF6EC">
+<meta property="og:title" content="RealmHunt: Every Walk Is a Treasure Hunt">
+<meta property="og:description" content="Find treasure chests hidden at real spots near you and open them in AR. Free to play, no ads.">
+<meta property="og:image" content="/img/play-anywhere-day.jpg">
+<link rel="icon" href="/img/stickers/treasure_chest.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
+    color-scheme: light;
+    --bg: #EAF6EC;
+    --bg-band: #DDEFE1;
+    --surface: #FFFFFF;
+    --surface-alt: #FFF3D6;
+    --ink: #23402F;
+    --ink-soft: #58705F;
+    --outline: #23402F;
+    --brand: #268A50;
+    --on-brand: #FFFFFF;
+    --special: #E04F8A;
+    --reward: #F2B100;
+    --on-reward: #3A2E00;
+    --sky: #2F9BE0;
+    --violet: #7B5CFF;
+    --warm: #F07A2A;
+    --shadow: 0 5px 0 var(--outline);
+    --radius: 22px;
+  }
+  :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #1A1A2E;
-    --bg-alt: #16213E;
-    --bg-deep: #0A050F;
-    --text: #f4f4f9;
-    --muted: #A0A0B0;
-    --accent: #E94560;
-    --accent2: #4FC3F7;
-    --gold: #FFD700;
-    --accent-soft: rgba(233, 69, 96, 0.14);
-    --accent2-soft: rgba(79, 195, 247, 0.14);
-    --gold-soft: rgba(255, 215, 0, 0.14);
-    --border: rgba(255, 255, 255, 0.08);
-    --card: #16213E;
+    --bg: #241B40;
+    --bg-band: #2C2250;
+    --surface: #352A5A;
+    --surface-alt: #443773;
+    --ink: #F6F0FF;
+    --ink-soft: #BDB0E0;
+    --outline: #140E2A;
+    --brand: #FFB86B;
+    --on-brand: #2A1F4A;
+    --special: #FF8FC0;
+    --reward: #FFD84D;
+    --on-reward: #2A1F4A;
+    --sky: #7FD0F7;
+    --violet: #B79CFF;
+    --warm: #FF9F5A;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; } }
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     margin: 0;
-    line-height: 1.5;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    font-weight: 500;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
-  .wrap {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 0 24px;
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  h1, h2, h3 { line-height: 1.15; margin: 0; font-weight: 900; letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); }
+  h3 { font-size: 1.2rem; font-weight: 800; }
+  p { margin: 0; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 900; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--special);
   }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+  .eyebrow img { width: 26px; height: 26px; object-fit: contain; }
+  .lead { font-size: 1.15rem; color: var(--ink-soft); max-width: 640px; }
+  .section { padding: 88px 0; }
+  .section.band { background: var(--bg-band); }
+  .section-head { display: grid; gap: 14px; margin-bottom: 44px; max-width: 720px; }
+  .section-head.center { margin-left: auto; margin-right: auto; text-align: center; justify-items: center; }
+
+  /* Sticker cards: chunky outline and a hard drop like the app's panels */
+  .card {
+    background: var(--surface);
+    border: 3px solid var(--outline);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
   }
+  .card.alt { background: var(--surface-alt); }
+  .sticker { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.12)); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 24px; border-radius: 999px;
+    border: 3px solid var(--outline); box-shadow: 0 4px 0 var(--outline);
+    font: inherit; font-weight: 900; font-size: 1.05rem; text-decoration: none;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--outline); }
+  .btn.primary { background: var(--reward); color: var(--on-reward); }
+  .btn.ghost { background: var(--surface); color: var(--ink); }
+  .btn img { width: 26px; height: 26px; object-fit: contain; }
+
+  /* Nav */
+  nav.top {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 2px solid color-mix(in srgb, var(--outline) 15%, transparent);
+  }
+  nav.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 16px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.3rem; text-decoration: none; }
+  .logo img { width: 38px; height: 38px; object-fit: contain; }
+  .nav-links { display: flex; gap: 22px; font-weight: 800; font-size: 0.95rem; }
+  .nav-links a { text-decoration: none; color: var(--ink-soft); }
+  .nav-links a:hover { color: var(--ink); }
+  nav.top .btn { padding: 9px 18px; font-size: 0.95rem; box-shadow: 0 3px 0 var(--outline); }
+  @media (max-width: 900px) { .nav-links { display: none; } }
 
   /* Hero */
-  header.hero {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 3.4 / 1;
+  .hero { padding: 56px 0 72px; position: relative; }
+  .hero .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
+  .hero h1 { font-size: clamp(2.6rem, 6.4vw, 4.6rem); }
+  .hero h1 .pop { color: var(--brand); }
+  .hero-copy { display: grid; gap: 22px; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px 7px 8px; border-radius: 999px;
+    background: var(--surface); border: 2px solid var(--outline);
+    font-weight: 800; font-size: 0.9rem;
+  }
+  .chip img { width: 26px; height: 26px; object-fit: contain; }
+  .hero-visual { position: relative; display: flex; justify-content: center; }
+  .floaty { position: absolute; width: 64px; animation: bob 5s ease-in-out infinite; }
+  .floaty.a { top: 4%; right: -2%; animation-delay: -1s; }
+  .floaty.b { top: 40%; right: -8%; width: 54px; animation-delay: -2.5s; }
+  .floaty.c { top: 10%; left: 2%; width: 50px; animation-delay: -3.5s; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .hero-visual { max-width: 360px; margin: 0 auto; }
+  }
+
+  /* Phone frame */
+  .phone {
+    width: min(300px, 100%);
+    border: 10px solid var(--outline);
+    border-radius: 44px;
     overflow: hidden;
-    background: var(--bg-deep);
+    background: var(--outline);
+    box-shadow: 0 8px 0 color-mix(in srgb, var(--outline) 70%, transparent), 0 24px 40px rgba(0,0,0,0.18);
   }
-  #hero-fx {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
+  .phone img { width: 100%; border-radius: 32px; }
+  .phone.small { width: min(230px, 100%); border-width: 8px; border-radius: 36px; }
+  .phone.small img { border-radius: 27px; }
+
+  /* Real captures: one shape for every step, so the captions line up */
+  .shot {
+    width: min(250px, 100%); aspect-ratio: 0.486;
+    border: 8px solid var(--outline); border-radius: 34px; overflow: hidden;
+    background: var(--outline);
+    box-shadow: 0 6px 0 color-mix(in srgb, var(--outline) 70%, transparent), 0 18px 30px rgba(0,0,0,0.16);
   }
-  .hero-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 40%;
-    display: block;
-    will-change: transform;
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+  .clip {
+    width: min(310px, 100%); aspect-ratio: 640 / 1384;
+    border: 10px solid var(--outline); border-radius: 40px; overflow: hidden; background: var(--outline);
+    box-shadow: 0 8px 0 color-mix(in srgb, var(--outline) 70%, transparent), 0 24px 40px rgba(0,0,0,0.2);
   }
-  /* The Realm — 3D stage */
-  section.realm {
-    position: relative;
-    height: max(620px, min(100svh, 900px));
-    overflow: hidden;
-    text-align: center;
-    background:
-      radial-gradient(ellipse at 50% 75%, rgba(255, 170, 60, 0.18), transparent 45%),
-      linear-gradient(180deg, #070a24, #25184a 55%, #4a2558);
-    border-bottom: 1px solid var(--border);
-    isolation: isolate;
+  .clip video { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 30px; }
+  .clip-caption { position: absolute; left: -6%; bottom: 8%; }
+
+  /* At a glance */
+  .glance { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .glance .card { padding: 18px; display: grid; gap: 6px; align-content: start; }
+  .glance .k { font-size: 0.78rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+  .glance .v { font-weight: 900; font-size: 1.05rem; }
+  .glance .s { color: var(--ink-soft); font-size: 0.9rem; }
+  @media (max-width: 980px) { .glance { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .glance { grid-template-columns: 1fr; } }
+
+  /* The hunt */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .step { display: grid; gap: 16px; justify-items: center; text-align: center; }
+  .step .num {
+    width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 900; font-size: 1.3rem;
+    background: var(--reward); color: var(--on-reward); border: 3px solid var(--outline);
   }
-  #realm-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    z-index: -1;
-    touch-action: pan-y;
+  .step p { color: var(--ink-soft); max-width: 320px; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; gap: 48px; } }
+
+  /* Photo with a sticker-style caption bubble */
+  .photo {
+    position: relative; margin: 28px 0 0; overflow: hidden;
+    border: 3px solid var(--outline); border-radius: var(--radius); box-shadow: var(--shadow);
+    background: var(--surface);
   }
-  .realm-copy {
-    position: relative;
-    padding-top: clamp(48px, 9vh, 96px);
-    pointer-events: none;
-    text-shadow: 0 2px 24px rgba(7, 10, 36, 0.9), 0 1px 3px rgba(7, 10, 36, 0.8);
+  .photo > img { width: 100%; aspect-ratio: 1376 / 768; object-fit: cover; }
+  .photo figcaption {
+    position: absolute; right: 20px; bottom: 20px; max-width: 330px;
+    display: flex; gap: 12px; align-items: center; padding: 12px 16px;
+    background: var(--surface); border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 4px 0 var(--outline);
+    font-weight: 800; color: var(--ink);
   }
-  .realm-copy .badge-row { pointer-events: auto; }
-  .realm-foot {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 28px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    pointer-events: none;
+  .photo figcaption img { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
+  @media (max-width: 600px) {
+    .photo figcaption { position: static; max-width: none; border: 0; border-top: 3px solid var(--outline); border-radius: 0; box-shadow: none; }
   }
-  .relic-hint {
-    font-size: 0.85rem;
-    color: rgba(255, 233, 170, 0.85);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-weight: 700;
-    transition: opacity 0.6s;
-    display: none;
-  }
-  .webgl .relic-hint { display: block; animation: hintPulse 2.4s ease-in-out infinite; }
-  .relic-hint.gone { opacity: 0; }
-  @keyframes hintPulse { 50% { opacity: 0.45; } }
-  .relic-toast {
-    position: absolute;
-    left: 50%;
-    top: 58%;
-    transform: translate(-50%, 0);
+
+  /* Loop */
+  .loop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; position: relative; }
+  .loop .card { display: grid; gap: 12px; }
+  .loop h3 { font-size: 1.6rem; }
+  .loop .card p { color: var(--ink-soft); }
+  .loop .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .tag { font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--bg); border: 2px solid color-mix(in srgb, var(--outline) 25%, transparent); }
+  .loop-arrow { text-align: center; font-weight: 900; color: var(--brand); margin-top: 22px; font-size: 1.05rem; }
+  .loop-shots { display: flex; justify-content: center; gap: 22px; margin-top: 40px; flex-wrap: wrap; }
+  @media (max-width: 860px) { .loop { grid-template-columns: 1fr; } }
+
+  /* Voyages and odds */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  .list { display: grid; gap: 14px; margin-top: 18px; }
+  .item { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; }
+  .item p { color: var(--ink-soft); }
+  .item h3 { margin-bottom: 2px; }
+  .soon { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 999px; background: var(--special); color: #fff; vertical-align: middle; margin-left: 6px; }
+  .odds { display: grid; gap: 12px; margin-top: 18px; }
+  .odd { display: grid; grid-template-columns: 96px 1fr 52px; gap: 12px; align-items: center; font-weight: 800; }
+  .bar { height: 18px; border-radius: 999px; background: var(--bg); border: 2px solid var(--outline); overflow: hidden; }
+  .bar span { display: block; height: 100%; border-right: 2px solid var(--outline); }
+  .odd .pct { text-align: right; font-variant-numeric: tabular-nums; }
+  .fine { color: var(--ink-soft); font-size: 0.95rem; margin-top: 16px; }
+
+  /* Together */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-3 .card { display: grid; gap: 10px; align-content: start; }
+  .grid-3 .card p { color: var(--ink-soft); }
+  @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .grid-3 { grid-template-columns: 1fr; } }
+  .safe-banner {
+    margin-top: 28px; display: flex; gap: 16px; align-items: center;
+    padding: 18px 22px; border-radius: var(--radius);
+    background: var(--surface-alt); border: 3px solid var(--outline);
     font-weight: 800;
-    font-size: 1.4rem;
-    color: var(--gold);
-    text-shadow: 0 0 18px rgba(255, 190, 60, 0.9), 0 2px 6px rgba(0, 0, 0, 0.6);
-    opacity: 0;
-    pointer-events: none;
-    white-space: nowrap;
   }
-  .relic-toast.show { animation: toast 1.6s cubic-bezier(.2, .8, .2, 1) forwards; }
-  @keyframes toast {
-    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
-    15% { opacity: 1; transform: translate(-50%, -10px) scale(1.08); }
-    70% { opacity: 1; transform: translate(-50%, -40px) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -70px) scale(1); }
-  }
-  .scroll-cue {
-    width: 22px;
-    height: 34px;
-    border: 2px solid rgba(255, 255, 255, 0.35);
-    border-radius: 12px;
-    position: relative;
-  }
-  .scroll-cue::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 6px;
-    width: 4px;
-    height: 7px;
-    margin-left: -2px;
-    border-radius: 2px;
-    background: rgba(255, 255, 255, 0.6);
-    animation: cue 1.8s ease-in-out infinite;
-  }
-  @keyframes cue { 60% { transform: translateY(10px); opacity: 0; } 100% { opacity: 0; } }
-  .tagline {
-    font-size: clamp(1.7rem, 4.6vw, 3rem);
-    line-height: 1.12;
-    color: var(--text);
-    max-width: 760px;
-    margin: 0 auto 14px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-  }
-  .tagline em {
-    font-style: normal;
-    background: linear-gradient(100deg, #ffe48a, #ffb340 40%, #ff7a59);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-shadow: none;
-    filter: drop-shadow(0 0 18px rgba(255, 170, 50, 0.45));
-  }
-  .subtagline {
-    font-size: 1.05rem;
-    color: #cfcbe0;
-    max-width: 520px;
-    margin: 0 auto 28px;
-  }
+  .with-shot { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: center; }
+  .with-shot .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 860px) { .with-shot { grid-template-columns: 1fr; justify-items: center; } }
+  @media (max-width: 600px) { .with-shot .grid-3 { grid-template-columns: 1fr; } }
 
-  .badge-row {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-  .coming-soon-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 22px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 215, 0, 0.35);
-    background: rgba(22, 33, 62, 0.6);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    color: #f1e6c4;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: default;
-    user-select: none;
-    text-shadow: none;
-    box-shadow: 0 0 24px rgba(255, 190, 60, 0.15);
-  }
-  .coming-soon-badge svg { flex-shrink: 0; }
-  .badge-note {
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
+  /* Audiences */
+  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .people .card { display: grid; gap: 10px; align-content: start; }
+  .people .who { font-size: 0.8rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+  .people .card:nth-child(1) .who { color: var(--brand); }
+  .people .card:nth-child(2) .who { color: var(--special); }
+  .people .card:nth-child(3) .who { color: var(--sky); }
+  .people .card p { color: var(--ink-soft); }
+  @media (max-width: 860px) { .people { grid-template-columns: 1fr; } }
+  .overlap { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 36px; align-items: center; }
+  .overlap ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .overlap li { display: flex; gap: 12px; align-items: flex-start; }
+  .overlap li img { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
+  @media (max-width: 860px) { .overlap { grid-template-columns: 1fr; justify-items: center; } }
 
-  /* Features */
-  section.features {
-    padding: 80px 0;
-  }
-  .section-title {
-    text-align: center;
-    font-size: 1.9rem;
-    font-weight: 800;
-    margin: 0 0 12px;
-  }
-  .section-sub {
-    text-align: center;
-    color: var(--muted);
-    max-width: 520px;
-    margin: 0 auto 52px;
-  }
-  .feature-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-  }
-  @media (max-width: 680px) {
-    .feature-grid { grid-template-columns: 1fr; }
-  }
-  .feature-grid { perspective: 1000px; }
-  .feature-card {
-    --mx: 50%;
-    --my: 50%;
-    --rx: 0deg;
-    --ry: 0deg;
-    position: relative;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 28px;
-    transform: rotateX(var(--rx)) rotateY(var(--ry));
-    transform-style: preserve-3d;
-    transition: transform 0.25s ease-out, border-color 0.25s, box-shadow 0.25s;
-  }
-  .feature-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(360px circle at var(--mx) var(--my), rgba(255, 200, 80, 0.13), transparent 55%);
-    opacity: 0;
-    transition: opacity 0.3s;
-    pointer-events: none;
-  }
-  .feature-card:hover::before { opacity: 1; }
-  .feature-card:hover {
-    border-color: rgba(255, 200, 80, 0.3);
-    box-shadow: 0 18px 50px -20px rgba(233, 69, 96, 0.45), 0 0 0 1px rgba(255, 200, 80, 0.08);
-  }
-  .feature-card > * { position: relative; transform: translateZ(24px); }
-  .js .reveal {
-    opacity: 0;
-    translate: 0 28px;
-    transition: opacity 0.7s ease, translate 0.7s cubic-bezier(.2, .8, .2, 1);
-  }
-  .js .reveal.in { opacity: 1; translate: 0 0; }
-  @media (prefers-reduced-motion: reduce) {
-    .js .reveal { opacity: 1; translate: none; transition: none; }
-    .feature-card { transform: none !important; }
-    .scroll-cue::after, .webgl .relic-hint { animation: none; }
-  }
-  .feature-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
-    color: var(--accent);
-  }
-  .feature-icon.blue { background: var(--accent2-soft); color: var(--accent2); }
-  .feature-icon.gold { background: var(--gold-soft); color: var(--gold); }
-  .feature-card h3 {
-    margin: 0 0 8px;
-    font-size: 1.1rem;
-  }
-  .feature-card p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
+  /* Cadence */
+  .cadence { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .cadence .card { padding: 20px; display: grid; gap: 8px; align-content: start; text-align: center; justify-items: center; }
+  .cadence .when { font-weight: 900; font-size: 1.05rem; }
+  .cadence p { color: var(--ink-soft); font-size: 0.93rem; }
+  @media (max-width: 1000px) { .cadence { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .cadence { grid-template-columns: 1fr; } }
 
-  /* Family Mode callout */
-  section.family {
-    background: var(--bg-alt);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 76px 0;
-  }
-  .family-inner {
-    display: flex;
-    gap: 48px;
-    align-items: center;
-  }
-  @media (max-width: 780px) {
-    .family-inner { flex-direction: column; align-items: flex-start; }
-  }
-  .family-copy { flex: 1.1; }
-  .family-copy .eyebrow {
-    color: var(--accent);
-    font-weight: 700;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 10px;
-  }
-  .family-copy h2 {
-    font-size: 1.7rem;
-    margin: 0 0 14px;
-  }
-  .family-copy p {
-    color: var(--muted);
-    margin: 0 0 20px;
-  }
-  .family-points {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .family-point {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 18px;
-  }
-  .family-point svg {
-    flex-shrink: 0;
-    margin-top: 2px;
-    color: var(--accent);
-  }
-  .family-point span {
-    font-size: 0.95rem;
-    color: var(--text);
-  }
+  /* Grow */
+  .grow { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center; }
+  .pets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .pets .card { padding: 12px 12px 14px; display: grid; justify-items: center; gap: 4px; font-weight: 900; }
+  .pets img { width: 100%; max-width: 150px; aspect-ratio: 1; object-fit: contain; }
+  .grow-shots { display: flex; gap: 18px; justify-content: center; margin-top: 32px; flex-wrap: wrap; }
+  @media (max-width: 860px) { .grow { grid-template-columns: 1fr; } }
 
-  /* Footer */
-  footer {
-    padding: 44px 0 56px;
-    text-align: center;
+  /* Play Anywhere */
+  .anywhere { border-radius: var(--radius); border: 3px solid var(--outline); box-shadow: var(--shadow); overflow: hidden; background: var(--surface); }
+  .anywhere > img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }
+  :root[data-theme="dark"] .anywhere .day-art, :root:not([data-theme="dark"]) .anywhere .night-art { display: none; }
+  .anywhere .body { padding: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .anywhere .body p { color: var(--ink-soft); }
+  @media (max-width: 760px) { .anywhere .body { grid-template-columns: 1fr; } }
+
+  /* Roadmap */
+  .road { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; position: relative; }
+  .road::before { content: ""; position: absolute; top: 27px; left: 8%; right: 8%; border-top: 4px dashed var(--outline); opacity: 0.35; }
+  .stop { display: grid; gap: 8px; justify-items: center; text-align: center; position: relative; }
+  .stop .dot {
+    width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface); border: 3px solid var(--outline); box-shadow: 0 3px 0 var(--outline);
   }
-  footer .foot-links {
-    display: flex;
-    justify-content: center;
-    gap: 24px;
-    margin-bottom: 18px;
-    flex-wrap: wrap;
+  .stop .dot img { width: 34px; height: 34px; object-fit: contain; }
+  .stop.now .dot { background: var(--reward); }
+  .stop .when { font-weight: 900; }
+  .stop p { color: var(--ink-soft); font-size: 0.92rem; max-width: 190px; }
+  @media (max-width: 860px) {
+    .road { grid-template-columns: 1fr; gap: 22px; }
+    .road::before { top: 0; bottom: 0; left: 28px; right: auto; border-top: 0; border-left: 4px dashed var(--outline); }
+    .stop { grid-template-columns: 58px 1fr; justify-items: start; text-align: left; column-gap: 16px; }
+    .stop .dot { grid-row: span 2; }
+    .stop p { max-width: none; }
   }
-  footer a {
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 0.9rem;
-  }
-  footer a:hover { color: var(--text); }
-  footer .copyright {
-    color: var(--muted);
-    font-size: 0.82rem;
-  }
+  .beta { margin-top: 48px; text-align: center; display: grid; gap: 16px; justify-items: center; }
+
+  /* Press */
+  .facts { width: 100%; border-collapse: collapse; }
+  .facts th, .facts td { text-align: left; padding: 10px 0; border-bottom: 2px solid color-mix(in srgb, var(--outline) 15%, transparent); vertical-align: top; }
+  .facts th { width: 38%; color: var(--ink-soft); font-weight: 800; padding-right: 16px; }
+  .facts td { font-weight: 700; }
+
+  footer { padding: 40px 0 56px; text-align: center; color: var(--ink-soft); font-size: 0.92rem; }
+  footer .links { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; margin-bottom: 12px; font-weight: 800; }
 </style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  }
-}
-</script>
-<script type="module" src="realm.js"></script>
-<script>document.documentElement.classList.add('js');</script>
+<script src="/theme.js"></script>
 </head>
 <body>
 
-<header class="hero">
-  <h1 class="sr-only">RealmHunt</h1>
-  <img class="hero-img" src="hero-bg.jpg" alt="RealmHunt — two adventurers wearing glowing AR goggles stand on a cobblestone street at dusk, torch in hand, with a sunlit meadow and mountains in the distance">
-  <canvas id="hero-fx" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top"><img src="/img/stickers/treasure_chest.png" alt="">RealmHunt</a>
+    <div class="nav-links">
+      <a href="#hunt">The hunt</a>
+      <a href="#together">Play together</a>
+      <a href="#families">Families</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#press">Press</a>
+    </div>
+    <a class="btn primary" href="mailto:askrealmhunt@rabbitninja.co?subject=RealmHunt%20beta">Join the beta</a>
+  </div>
+</nav>
+
+<!-- 1. The game at a glance -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="eyebrow"><img src="/img/stickers/sparkles.png" alt="">Coming summer 2027 · iPhone</span>
+      <h1>Every walk is a <span class="pop">treasure hunt.</span></h1>
+      <p class="lead">Walk your neighborhood, find treasure chests hidden at real spots, and open them in AR to grow your pet and your adventurer.</p>
+      <div class="hero-ctas">
+        <a class="btn primary" href="mailto:askrealmhunt@rabbitninja.co?subject=RealmHunt%20beta"><img src="/img/stickers/gift.png" alt="">Join the beta</a>
+        <a class="btn ghost" href="#hunt"><img src="/img/stickers/compass.png" alt="">See how it works</a>
+      </div>
+      <div class="chips">
+        <span class="chip"><img src="/img/stickers/coin.png" alt="">Free to play</span>
+        <span class="chip"><img src="/img/stickers/shield.png" alt="">No ads, ever</span>
+        <span class="chip"><img src="/img/stickers/family.png" alt="">Made for kids and their parents</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="clip">
+        <video src="/video/chest-opening.mp4" poster="/video/chest-opening.jpg" autoplay muted loop playsinline preload="metadata"
+               aria-label="Recorded in RealmHunt: a treasure chest stands at the edge of a real street, the player opens it, an antique skeleton key flies out, and the reward card shows it was found"></video>
+      </div>
+      <span class="chip clip-caption"><img src="/img/stickers/sparkles.png" alt="">Recorded in the game</span>
+      <img class="floaty a" src="/img/stickers/gem.png" alt="">
+      <img class="floaty b" src="/img/stickers/coin.png" alt="">
+      <img class="floaty c" src="/img/stickers/paw.png" alt="">
+    </div>
+  </div>
 </header>
 
-<section class="realm" id="realm">
-  <canvas id="realm-canvas" aria-hidden="true"></canvas>
-  <div class="wrap realm-copy">
-    <p class="tagline">Your neighborhood is <em>full of treasure.</em></p>
-    <p class="subtagline">An augmented-reality treasure hunt — find real hidden treasures nearby, collect and evolve pets, and uncover riddle-driven adventures with friends and family.</p>
-    <div class="badge-row">
-      <span class="coming-soon-badge">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 20.94c-1.5 1.06-3 1.06-4.5 0M12 2.94a3 3 0 0 0-3 3v.6C7.34 7.44 6 9.36 6 11.5V16l-2 2v1h16v-1l-2-2v-4.5c0-2.14-1.34-4.06-3-4.96v-.6a3 3 0 0 0-3-3Z"/></svg>
-        Coming soon to the App Store
-      </span>
-    </div>
-  </div>
-  <div class="relic-toast" id="relic-toast" role="status" aria-live="polite"></div>
-  <div class="realm-foot">
-    <div class="relic-hint" id="relic-hint">✦ Tap the relic ✦</div>
-    <div class="scroll-cue" aria-hidden="true"></div>
-  </div>
-</section>
-
-<section class="features">
+<section class="section band" id="glance" aria-label="At a glance">
   <div class="wrap">
-    <h2 class="section-title reveal">One walk. A whole realm.</h2>
-    <p class="section-sub reveal">Everything happens in the real world, through your phone's camera — no fake maps, no sitting on a couch.</p>
-    <div class="feature-grid">
-
-      <div class="feature-card reveal">
-        <div class="feature-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-        </div>
-        <h3>AR Treasure Hunting</h3>
-        <p>Point your camera at the real world and find treasures placed at real GPS locations — appearing right where you're standing, in true AR.</p>
-      </div>
-
-      <div class="feature-card reveal">
-        <div class="feature-icon blue">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 12.5 12 4l7.5 8.5M6 11v8a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-8"/></svg>
-        </div>
-        <h3>Collect &amp; Evolve Pets</h3>
-        <p>Hatch companions that level up as you explore, evolving through multiple stages as you rack up distance and discoveries.</p>
-      </div>
-
-      <div class="feature-card reveal">
-        <div class="feature-icon gold">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4Z"/></svg>
-        </div>
-        <h3>Relics &amp; Global Events</h3>
-        <p>Chase rare relics and dive into narrative riddle-chain events — think a real-world treasure story unfolding across your city.</p>
-      </div>
-
-      <div class="feature-card reveal">
-        <div class="feature-icon blue">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3 7v5c0 5.2 3.6 9 9 10 5.4-1 9-4.8 9-10V7l-9-4Z"/><path d="m9 12 2 2 4-4"/></svg>
-        </div>
-        <h3>Player Abilities</h3>
-        <p>Unlock powers like Night Vision, Golden Trail, and Storm Sense to give you an edge on tougher hunts.</p>
-      </div>
-
+    <div class="glance">
+      <div class="card"><span class="k">Genre</span><span class="v">Outdoor AR treasure hunt</span><span class="s">Search, get warmer, open it</span></div>
+      <div class="card"><span class="k">Platform</span><span class="v">iPhone</span><span class="s">iOS 26.5 or later, with AR</span></div>
+      <div class="card"><span class="k">Price</span><span class="v">Free to play</span><span class="s">RealmHunt Family $6.99/month</span></div>
+      <div class="card"><span class="k">Release</span><span class="v">Summer 2027</span><span class="s">Closed beta from January</span></div>
+      <div class="card"><span class="k">Made by</span><span class="v">Rabbit Ninja</span><span class="s">An independent studio</span></div>
     </div>
   </div>
 </section>
 
-<section class="family">
-  <div class="wrap family-inner">
-    <div class="family-copy reveal">
-      <div class="eyebrow">Family Mode</div>
-      <h2>Built for parents, not just players.</h2>
-      <p>Family Mode lets a parent link a child's account and run hunts together — with real safety guardrails, not just a kids' skin on the same app.</p>
-      <p>RealmHunt has no ads and no ad-tracking SDK of any kind, for players of any age.</p>
+<!-- 2. Core drive -->
+<section class="section" id="hunt">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow"><img src="/img/stickers/magnifier.png" alt="">The hunt</span>
+      <h2>Search. Get warmer. Open it.</h2>
+      <p class="lead">The best part of a treasure hunt is the moment you find it. RealmHunt is built around that moment.</p>
     </div>
-    <div class="family-points">
-      <div class="family-point reveal">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V8a5 5 0 0 1 10 0v3"/></svg>
-        <span>Parent-approved linking — a child's account only connects with a code shown in the parent's own app.</span>
+    <div class="steps">
+      <div class="step">
+        <span class="num">1</span>
+        <div class="shot"><img src="/img/shots/hunt-circles.jpg" alt="A real RealmHunt map: search circles in purple, green and grey, each hiding a treasure, around the player's adventurer and husky" loading="lazy"></div>
+        <h3>A circle, not an X</h3>
+        <p>Each chest hides somewhere inside a circle on the map. New hunts appear near you every day.</p>
       </div>
-      <div class="family-point reveal">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-        <span>Live safety alerts if a child leaves a boundary the parent sets during a hunt.</span>
+      <div class="step">
+        <span class="num">2</span>
+        <div class="shot"><img src="/img/shots/ar-find.jpg" alt="AR view: a treasure chest standing on a real sidewalk by a wall, with the Open Treasure button below" loading="lazy"></div>
+        <h3>Get warmer</h3>
+        <p>Your phone buzzes faster as you close in, and solving a puzzle shrinks the circle. Then the chest is right there on the sidewalk.</p>
       </div>
-      <div class="family-point reveal">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z"/><path d="M9.5 9.5h5M12 7v5"/></svg>
-        <span>No ads, no ad-tracking SDKs, and no targeted advertising to anyone — for kids or adults.</span>
+      <div class="step">
+        <span class="num">3</span>
+        <div class="shot"><img src="/img/shots/ar-open.jpg" alt="AR view: the chest's lid is open on the sidewalk and a star tablet floats out of it" loading="lazy"></div>
+        <h3>Open it</h3>
+        <p>Tap the lid in AR and see what's inside: coins, gems, a mystery egg, or a rare artifact for your Almanac.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. In-game systems: the core loop -->
+<section class="section band" id="loop">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow"><img src="/img/stickers/map.png" alt="">How it plays</span>
+      <h2>Explore. Collect. Return.</h2>
+      <p class="lead">That's the whole game. Everything else in RealmHunt fits into one of these three.</p>
+    </div>
+    <div class="loop">
+      <div class="card">
+        <img class="sticker" src="/img/stickers/walker.png" alt="">
+        <h3>Explore</h3>
+        <p>Walk into search circles near home, follow trails of crumbs, and use the buzz and puzzles to find the spot.</p>
+        <div class="tags"><span class="tag">Neighborhood hunts</span><span class="tag">Weekly Challenge</span><span class="tag">Story events</span><span class="tag">World Tours</span></div>
+      </div>
+      <div class="card">
+        <img class="sticker" src="/img/stickers/treasure_chest.png" alt="">
+        <h3>Collect</h3>
+        <p>Open chests in AR and pick up coins, gems and food along the way. Find mystery eggs, relics and rare artifacts.</p>
+        <div class="tags"><span class="tag">Treasure chests</span><span class="tag">Mystery eggs</span><span class="tag">90 artifacts</span></div>
+      </div>
+      <div class="card">
+        <img class="sticker" src="/img/stickers/paw.png" alt="">
+        <h3>Return</h3>
+        <p>Feed and evolve your pet, hatch eggs, dress your adventurer, and come back tomorrow for new hunts.</p>
+        <div class="tags"><span class="tag">6 pets to raise</span><span class="tag">Your own look</span><span class="tag">Daily streaks</span></div>
+      </div>
+    </div>
+    <p class="loop-arrow">…and tomorrow, it starts again in a new spot.</p>
+    <div class="loop-shots">
+      <div class="phone small"><img src="/img/shots/reward.jpg" alt="The reward screen after a first hunt: You're a Treasure Hunter, 500 coins and 50 gems" loading="lazy" width="640" height="1385"></div>
+      <div class="phone small"><img src="/img/shots/home.jpg" alt="The RealmHunt home screen: the player's husky waits by a treasure chest and asks to be fed" loading="lazy" width="640" height="1385"></div>
+      <div class="phone small"><img src="/img/shots/wardrobe.jpg" alt="The wardrobe: a 3D adventurer with long white hair, a black tee, white shorts and yellow sneakers, choosing from nine hairstyles" loading="lazy" width="640" height="1385"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Beyond the gacha -->
+<section class="section" id="voyages">
+  <div class="wrap">
+    <div class="two">
+      <div class="card">
+        <span class="eyebrow"><img src="/img/stickers/calendar.png" alt="">Every week is a voyage</span>
+        <h2 style="font-size:1.9rem;margin-top:10px">Bigger goals than one chest</h2>
+        <div class="list">
+          <div class="item"><img class="sticker" src="/img/stickers/target.png" alt=""><div><h3>Weekly Challenge</h3><p>A bigger hunt across your part of town, with ten treasures to find before the week runs out.</p></div></div>
+          <div class="item"><img class="sticker" src="/img/stickers/scroll.png" alt=""><div><h3>Story events</h3><p>A riddle chain that unfolds across the city, one chapter at a time.</p></div></div>
+          <div class="item"><img class="sticker" src="/img/stickers/compass.png" alt=""><div><h3>Weekly Expedition<span class="soon">Coming</span></h3><p>Golden story chests of your own, plus a goal your whole district reaches together.</p></div></div>
+        </div>
+      </div>
+      <div class="card alt">
+        <span class="eyebrow"><img src="/img/stickers/crown.png" alt="">Fair chances</span>
+        <h2 style="font-size:1.9rem;margin-top:10px">The odds, in plain sight</h2>
+        <p class="fine" style="margin-top:12px">Every chest is a surprise, and we show exactly how likely each kind is.</p>
+        <div class="odds" role="table" aria-label="Chance of each chest rarity">
+          <div class="odd" role="row"><span role="cell">Common</span><span class="bar" role="cell"><span style="width:60%;background:#9DB8A6"></span></span><span class="pct" role="cell">60%</span></div>
+          <div class="odd" role="row"><span role="cell">Uncommon</span><span class="bar" role="cell"><span style="width:25%;background:var(--sky)"></span></span><span class="pct" role="cell">25%</span></div>
+          <div class="odd" role="row"><span role="cell">Rare</span><span class="bar" role="cell"><span style="width:10%;background:var(--violet)"></span></span><span class="pct" role="cell">10%</span></div>
+          <div class="odd" role="row"><span role="cell">Epic</span><span class="bar" role="cell"><span style="width:4%;background:var(--special)"></span></span><span class="pct" role="cell">4%</span></div>
+          <div class="odd" role="row"><span role="cell">Legendary</span><span class="bar" role="cell"><span style="width:1.5%;background:var(--reward)"></span></span><span class="pct" role="cell">1%</span></div>
+        </div>
+        <p class="fine">Every random reward shows its odds in the game. And in family hunts, a parent can hide a <strong>real</strong> prize in the last chest.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Social gameplay -->
+<section class="section band" id="together">
+  <div class="wrap">
+    <div class="with-shot">
+      <div>
+        <div class="section-head">
+          <span class="eyebrow"><img src="/img/stickers/friends.png" alt="">Play together</span>
+          <h2>Better with friends you know</h2>
+          <p class="lead">RealmHunt's social play is built for kids: together in person, or with friends and family you've added.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card"><img class="sticker" src="/img/stickers/lock.png" alt=""><h3>Beacon Chests</h3><p>Some chests only open when two players stand at them together.</p></div>
+          <div class="card"><img class="sticker" src="/img/stickers/phone.png" alt=""><h3>Guide a friend</h3><p>A grandparent at home can see your map and solve puzzles for you.</p></div>
+          <div class="card"><img class="sticker" src="/img/stickers/globe.png" alt=""><h3>Tour crews</h3><p>Explore a famous city's story together, and see other explorers there.</p></div>
+          <div class="card"><img class="sticker" src="/img/stickers/gift.png" alt=""><h3>Invite gifts</h3><p>Send an invite link and you both get a gift when they join.</p></div>
+          <div class="card"><img class="sticker" src="/img/stickers/cake.png" alt=""><h3>Party hunts</h3><p>Turn a birthday party into a treasure hunt, with guest mode for friends.</p></div>
+          <div class="card"><img class="sticker" src="/img/stickers/star_glow.png" alt=""><h3>Found by…</h3><p>See who opened a chest before you, and swap artifacts with friends.</p></div>
+        </div>
+      </div>
+      <div class="phone"><img src="/img/shots/tour.jpg" alt="A World Tour of Paris: the adventurer stands by the Eiffel Tower on a 3D map, with a crew of two" loading="lazy" width="640" height="1385"></div>
+    </div>
+    <div class="safe-banner"><img class="sticker" src="/img/stickers/shield.png" alt="">No chat. No strangers on your street: other explorers only ever appear in faraway tour cities.</div>
+  </div>
+</section>
+
+<!-- 6. Target audience -->
+<section class="section" id="families">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow"><img src="/img/stickers/family.png" alt="">Who it's for</span>
+      <h2>For the explorer, the parent, and the walker</h2>
+    </div>
+    <div class="people">
+      <div class="card">
+        <img class="sticker" src="/img/stickers/explorer_kid.png" alt="">
+        <span class="who">Kids 7 to 12</span>
+        <h3>The explorer</h3>
+        <p>Surprise chests, a pet to raise, an adventurer to dress, and a reason to be outside with friends.</p>
+      </div>
+      <div class="card">
+        <img class="sticker" src="/img/stickers/explorer_parent.png" alt="">
+        <span class="who">Parents</span>
+        <h3>The one who says yes</h3>
+        <p>Kids outside and moving, no ads, no strangers, and a hunt you can build for them yourself.</p>
+      </div>
+      <div class="card">
+        <img class="sticker" src="/img/stickers/walker.png" alt="">
+        <span class="who">Teens and adults</span>
+        <h3>The walker</h3>
+        <p>A reason for the daily walk, a whole Almanac to collect, and famous cities to tour.</p>
+      </div>
+    </div>
+    <div class="card alt overlap">
+      <div>
+        <span class="eyebrow"><img src="/img/stickers/heart.png" alt="">Better together</span>
+        <h2 style="font-size:1.9rem;margin-top:10px">Family Mode</h2>
+        <ul>
+          <li><img src="/img/stickers/map.png" alt=""><span><strong>Build a hunt for your kids</strong> in the park or the backyard, private to your family.</span></li>
+          <li><img src="/img/stickers/gift.png" alt=""><span><strong>Hide a real prize</strong> in the last chest. You'll know when they find it.</span></li>
+          <li><img src="/img/stickers/pin.png" alt=""><span><strong>Set a safe zone.</strong> Get an alert if a child leaves it during a hunt, and with RealmHunt Family, see them on a live map.</span></li>
+          <li><img src="/img/stickers/controller.png" alt=""><span><strong>Choose where the joystick is allowed,</strong> hunt by hunt, so neighborhood hunts stay walks.</span></li>
+          <li><img src="/img/stickers/phone.png" alt=""><span><strong>Share one phone.</strong> Kids and parents each keep their own progress.</span></li>
+        </ul>
+      </div>
+      <div class="phone small"><img src="/img/shots/family.jpg" alt="The Family screen: a parent and child, joystick switches for neighborhood hunts and World Tours, and a button to build a hunt for the kids" loading="lazy" width="640" height="1385"></div>
+    </div>
+    <figure class="photo">
+      <img src="/img/family-walk.jpg" alt="A smiling mother and daughter walk side by side along a sunny park path; the girl holds a phone up in both hands and grins at the screen" loading="lazy" width="1376" height="768">
+      <figcaption><img src="/img/stickers/family.png" alt="">A hunt is a reason to get outside together.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 7. Replayability -->
+<section class="section band" id="return">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow"><img src="/img/stickers/flame.png" alt="">Always something new</span>
+      <h2>A reason to come back, every time</h2>
+    </div>
+    <div class="cadence">
+      <div class="card"><img class="sticker" src="/img/stickers/walker.png" alt=""><span class="when">Every walk</span><p>Fresh crumbs to collect along your route.</p></div>
+      <div class="card"><img class="sticker" src="/img/stickers/sparkles.png" alt=""><span class="when">Every day</span><p>Three new hunts nearby, a streak to keep, and a hungry pet.</p></div>
+      <div class="card"><img class="sticker" src="/img/stickers/calendar.png" alt=""><span class="when">Every week</span><p>The Weekly Challenge and a board of missions.</p></div>
+      <div class="card"><img class="sticker" src="/img/stickers/scroll.png" alt=""><span class="when">Every season</span><p>Story events and treasure storms that boost rare finds.</p></div>
+      <div class="card"><img class="sticker" src="/img/stickers/gift.png" alt=""><span class="when">Any day</span><p>A new hunt from a parent, with a real prize inside.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Progress with a purpose -->
+<section class="section" id="grow">
+  <div class="wrap">
+    <div class="grow">
+      <div class="pets">
+        <div class="card"><img src="/img/pet-husky_puppy.png" alt="" loading="lazy">Husky</div>
+        <div class="card"><img src="/img/pet-falcon.png" alt="" loading="lazy">Falcon</div>
+        <div class="card"><img src="/img/pet-fox.png" alt="" loading="lazy">Fox</div>
+        <div class="card"><img src="/img/pet-tortoise.png" alt="" loading="lazy">Tortoise</div>
+        <div class="card"><img src="/img/pet-dragon.png" alt="" loading="lazy">Dragon</div>
+        <div class="card"><img src="/img/pet-unicorn.png" alt="" loading="lazy">Unicorn</div>
+      </div>
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow"><img src="/img/stickers/egg.png" alt="">Grow with a purpose</span>
+        <h2>Your pet grows into a hunting partner</h2>
+        <p class="lead">Six pets, three stages each. Every step makes you a better hunter: a grown falcon spots a chest's exact spot from 60 metres away.</p>
+        <p class="lead">Collect 90 artifacts in sets and stamp the landmarks of six cities. Stamp a city from the couch, then visit it for real and the stamp turns gold.</p>
+      </div>
+    </div>
+    <div class="grow-shots">
+      <div class="phone small"><img src="/img/shots/passport.jpg" alt="The Paris Passport: a five-chapter story, the Paris Explorer level and landmark stamps" loading="lazy" width="640" height="1385"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section band" id="anywhere">
+  <div class="wrap">
+    <div class="anywhere">
+      <img class="day-art" src="/img/play-anywhere-day.jpg" alt="A storybook skyline of the Eiffel Tower, a Japanese pagoda, the Colosseum, the Statue of Liberty, Big Ben, the London Eye and the Sydney Opera House" loading="lazy">
+      <img class="night-art" src="/img/play-anywhere-night.jpg" alt="A storybook skyline of the Eiffel Tower, a Japanese pagoda, the Colosseum, the Statue of Liberty, Big Ben, the London Eye and the Sydney Opera House" loading="lazy">
+      <div class="body">
+        <div><h3>Rainy day? Play Anywhere</h3><p>Switch to the joystick for World Tours: story hunts through Paris, Tokyo, Rome, New York, London and Sydney.</p></div>
+        <div><h3>The Living Room Hunt</h3><p>Three chests hide around your room every day, and a parent can tuck a real prize into the last one.</p></div>
+        <div><h3>Outdoors pays more</h3><p>Joystick play earns half of what walking does, so the real world always wins.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Roadmap -->
+<section class="section" id="roadmap">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow"><img src="/img/stickers/signpost.png" alt="">Roadmap</span>
+      <h2>The road to launch</h2>
+      <p class="lead">We test with real families at every step, and fix what they tell us before going further.</p>
+    </div>
+    <div class="road">
+      <div class="stop now"><span class="dot"><img src="/img/stickers/compass.png" alt=""></span><span class="when">Now</span><p>Testing in our own neighborhood</p></div>
+      <div class="stop"><span class="dot"><img src="/img/stickers/family.png" alt=""></span><span class="when">January 2027</span><p>Closed beta 1, with a small group of families</p></div>
+      <div class="stop"><span class="dot"><img src="/img/stickers/friends.png" alt=""></span><span class="when">March 2027</span><p>Closed beta 2, across more cities</p></div>
+      <div class="stop"><span class="dot"><img src="/img/stickers/pin.png" alt=""></span><span class="when">Spring 2027</span><p>Early launch in one country</p></div>
+      <div class="stop"><span class="dot"><img src="/img/stickers/treasure_chest.png" alt=""></span><span class="when">Summer 2027</span><p>RealmHunt on the App Store</p></div>
+    </div>
+    <div class="beta">
+      <h3 style="font-size:1.5rem">Want your family in the beta?</h3>
+      <p class="lead">Tell us your kids' ages and the city you live in, and we'll be in touch when spots open.</p>
+      <a class="btn primary" href="mailto:askrealmhunt@rabbitninja.co?subject=RealmHunt%20beta&amp;body=Kids'%20ages%3A%0ACity%3A%0AiPhone%20model%3A"><img src="/img/stickers/gift.png" alt="">Join the beta</a>
+    </div>
+  </div>
+</section>
+
+<section class="section band" id="press">
+  <div class="wrap two">
+    <div class="card">
+      <span class="eyebrow"><img src="/img/stickers/scroll.png" alt="">Press and partners</span>
+      <h2 style="font-size:1.9rem;margin:10px 0 16px">Fact sheet</h2>
+      <table class="facts">
+        <tr><th>Game</th><td>RealmHunt</td></tr>
+        <tr><th>Genre</th><td>Outdoor AR treasure hunt for families</td></tr>
+        <tr><th>Platform</th><td>iPhone (iOS 26.5 or later)</td></tr>
+        <tr><th>Business model</th><td>Free to play, no ads. RealmHunt Family $6.99/month or $59/year; optional gem packs and a $19.99 Party Kit</td></tr>
+        <tr><th>Release</th><td>Closed beta from January 2027; launch summer 2027</td></tr>
+        <tr><th>Studio</th><td>Rabbit Ninja LLC</td></tr>
+      </table>
+    </div>
+    <div class="card alt" style="display:grid;gap:14px;align-content:start">
+      <img class="sticker" src="/img/stickers/castle.png" alt="">
+      <h3>Writing about RealmHunt?</h3>
+      <p style="color:var(--ink-soft)">A press kit with clips from the game and stories from beta families comes with closed beta 2. Ask us for early access.</p>
+      <img class="sticker" src="/img/stickers/tower.png" alt="" style="margin-top:10px">
+      <h3>Run a local business?</h3>
+      <p style="color:var(--ink-soft)">Become a treasure stop that families walk to. Sponsored stops open after launch.</p>
+      <a class="btn ghost" href="mailto:askrealmhunt@rabbitninja.co?subject=RealmHunt%20press%20or%20partners" style="justify-self:start">Get in touch</a>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <div class="foot-links">
+    <div class="links">
       <a href="/privacy">Privacy Policy</a>
       <a href="mailto:askrealmhunt@rabbitninja.co">askrealmhunt@rabbitninja.co</a>
     </div>
-    <div class="copyright">&copy; 2026 Rabbit Ninja LLC. All rights reserved.</div>
+    <div>&copy; 2026 Rabbit Ninja LLC. RealmHunt has no ads and no ad tracking, for players of any age.</div>
   </div>
 </footer>
 
-<script>
-  (function () {
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var items = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window && !reduce) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          var siblings = Array.prototype.filter.call(e.target.parentNode.children, function (c) { return c.classList.contains('reveal'); });
-          e.target.style.transitionDelay = Math.max(0, siblings.indexOf(e.target)) * 90 + 'ms';
-          e.target.classList.add('in');
-          io.unobserve(e.target);
-        });
-      }, { rootMargin: '0px 0px -8% 0px' });
-      items.forEach(function (el) { io.observe(el); });
-    } else {
-      items.forEach(function (el) { el.classList.add('in'); });
-    }
-    if (reduce || !window.matchMedia('(hover: hover)').matches) return;
-    document.querySelectorAll('.feature-card').forEach(function (card) {
-      card.addEventListener('pointermove', function (e) {
-        var r = card.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        card.style.setProperty('--mx', (x * 100) + '%');
-        card.style.setProperty('--my', (y * 100) + '%');
-        card.style.setProperty('--rx', ((0.5 - y) * 10).toFixed(2) + 'deg');
-        card.style.setProperty('--ry', ((x - 0.5) * 12).toFixed(2) + 'deg');
-      });
-      card.addEventListener('pointerleave', function () {
-        card.style.setProperty('--rx', '0deg');
-        card.style.setProperty('--ry', '0deg');
-      });
-    });
-  })();
-</script>
 </body>
 </html>
