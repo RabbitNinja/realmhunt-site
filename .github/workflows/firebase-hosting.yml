@@ -44,7 +44,7 @@ jobs:
     env:
       HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Explain the missing secret
         if: env.HAS_KEY != 'true'
         run: echo "::warning::FIREBASE_SERVICE_ACCOUNT is not set, so nothing was deployed."
@@ -68,7 +68,7 @@ jobs:
     env:
       HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Explain the missing secret
         if: env.HAS_KEY != 'true'
         run: echo "::warning::FIREBASE_SERVICE_ACCOUNT is not set, so no preview was deployed."
