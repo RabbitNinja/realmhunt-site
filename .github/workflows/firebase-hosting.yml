@@ -1,0 +1,82 @@
+# Deploys both Firebase Hosting sites (realmhunt.rabbitninja.co and rabbitninja.co)
+# whenever main changes, and gives every pull request its own temporary preview URL.
+#
+# Needs one repository secret, FIREBASE_SERVICE_ACCOUNT: the JSON key of a Google Cloud
+# service account in the Firebase project named in .firebaserc. Until that secret exists,
+# the jobs skip their deploy step instead of failing.
+
+name: Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "realmhunt/**"
+      - "root/**"
+      - "firebase.json"
+      - ".firebaserc"
+      - ".github/workflows/firebase-hosting.yml"
+  pull_request:
+    paths:
+      - "realmhunt/**"
+      - "root/**"
+      - "firebase.json"
+      - ".firebaserc"
+      - ".github/workflows/firebase-hosting.yml"
+  workflow_dispatch:
+
+# Never run two live deploys at once; a newer push to main waits for the one in progress.
+concurrency:
+  group: firebase-hosting-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: Deploy to live
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://realmhunt.rabbitninja.co
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Explain the missing secret
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::FIREBASE_SERVICE_ACCOUNT is not set, so nothing was deployed."
+      - name: Deploy both sites
+        if: env.HAS_KEY == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live
+
+  preview:
+    name: Preview the RealmHunt site
+    # Pull requests from forks get no secrets, so only preview branches in this repository.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: write
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Explain the missing secret
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::FIREBASE_SERVICE_ACCOUNT is not set, so no preview was deployed."
+      - name: Deploy a preview channel and comment its URL on the PR
+        if: env.HAS_KEY == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          target: realmhunt
+          expires: 7d
